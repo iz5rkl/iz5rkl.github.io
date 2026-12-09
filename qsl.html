@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IZ5RKL - QSL Gallery</title>
+
+<style>
+:root {
+  --accent: #dfff00;
+  --bg: #0b0b0b;
+  --panel: #151515;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  text-align: center;
+  padding: 45px 20px;
+  border-bottom: 1px solid #333;
+  background: #111;
+}
+
+h1 {
+  font-size: 42px;
+  color: var(--accent);
+  margin: 0;
+  letter-spacing: 3px;
+}
+
+h2 {
+  font-size: 26px;
+  margin: 12px 0;
+}
+
+.subtitle {
+  color: #aaa;
+  line-height: 1.5;
+}
+
+.home {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 12px 22px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.home:hover {
+  background: var(--accent);
+  color: black;
+}
+
+.stats {
+  text-align: center;
+  padding: 25px;
+  color: var(--accent);
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  max-width: 1500px;
+  padding: 20px;
+  margin: auto;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid #333;
+  border-radius: 10px;
+  padding: 10px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.card:hover {
+  border-color: var(--accent);
+  transform: translateY(-4px);
+}
+
+.card img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  border-radius: 6px;
+  display: block;
+}
+
+.lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.96);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+}
+
+.lightbox img {
+  max-width: 95%;
+  max-height: 90vh;
+  object-fit: contain;
+}
+
+.close {
+  position: absolute;
+  top: 15px;
+  right: 25px;
+  background: transparent;
+  border: 0;
+  font-size: 40px;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+footer {
+  text-align: center;
+  color: #888;
+  padding: 35px 20px;
+  border-top: 1px solid #333;
+  margin-top: 40px;
+  line-height: 1.8;
+}
+
+footer a {
+  color: var(--accent);
+}
+
+@media(max-width: 600px) {
+  h1 {
+    font-size: 32px;
+  }
+
+  .gallery {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>IZ5RKL</h1>
+  <h2>QSL GALLERY</h2>
+
+  <p class="subtitle">
+    Cartoline QSL ricevute da tutto il mondo
+    <br>
+    QSL cards received from around the world
+  </p>
+
+  <a class="home" href="./">
+    ← Home
+  </a>
+</header>
+
+<div class="stats" id="counter">
+  Caricamento QSL...
+</div>
+
+<div class="gallery" id="gallery"></div>
+
+<div class="lightbox" id="lightbox">
+  <button class="close" 
+          aria-label="Chiudi"
+          onclick="chiudi()">
+    &times;
+  </button>
+  <img id="largeImage" alt="QSL">
+</div>
+
+<footer>
+  IZ5RKL - Amateur Radio Station
+  <br>
+  Digital QSL Gallery
+  <br>
+  Powered by
+  <a href="https://qslworld.com/"
+     target="_blank"
+     rel="noopener noreferrer">
+    QSL World
+  </a>
+</footer>
+
+<script>
+
+const api =
+  "https://api.github.com/repos/" +
+  "IZ5RKL/iz5rkl.github.io/contents/qsl";
+
+async function caricaQSL() {
+
+  const gallery =
+    document.getElementById("gallery");
+
+  const counter =
+    document.getElementById("counter");
+
+  try {
+
+    const response = await fetch(api);
+
+    if (!response.ok) {
+      throw new Error("HTTP " + response.status);
+    }
+
+    const files = await response.json();
+
+    const images = files.filter(file =>
+      file.type === "file" &&
+      /\.(jpg|jpeg|png|webp)$/i.test(file.name) &&
+      !file.name.startsWith("test-qsl")
+    );
+
+    counter.textContent =
+      images.length + " QSL pubblicate";
+
+    gallery.replaceChildren();
+
+    images.forEach(file => {
+
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const img = document.createElement("img");
+
+      img.src = "./qsl/" +
+        encodeURIComponent(file.name);
+
+      img.loading = "lazy";
+      img.alt = "Cartolina QSL";
+
+      card.appendChild(img);
+
+      card.onclick = () => apri(img.src);
+      card.tabIndex = 0;
+
+      card.onkeydown = event => {
+        if (event.key === "Enter") apri(img.src);
+      };
+
+      gallery.appendChild(card);
+
+    });
+
+  } catch (error) {
+
+    counter.textContent =
+      "Galleria temporaneamente non disponibile.";
+
+    console.error(error);
+
+  }
+}
+
+function apri(src) {
+
+  document.getElementById("largeImage").src = src;
+
+  document.getElementById("lightbox")
+    .style.display = "flex";
+
+}
+
+function chiudi() {
+
+  document.getElementById("lightbox")
+    .style.display = "none";
+
+}
+
+document.getElementById("lightbox")
+  .addEventListener("click", event => {
+
+    if (event.target.id === "lightbox") {
+      chiudi();
+    }
+
+  });
+
+document.addEventListener("keydown", event => {
+
+  if (event.key === "Escape") {
+    chiudi();
+  }
+
+});
+
+caricaQSL();
+
+</script>
+
+</body>
+</html>
