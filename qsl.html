@@ -243,8 +243,7 @@ async function caricaQSL() {
 
       const img = document.createElement("img");
 
-      img.src = "./qsl/" +
-        encodeURIComponent(file.name);
+      img.src = file.download_url;
 
       img.loading = "lazy";
       img.alt = "Cartolina QSL";
