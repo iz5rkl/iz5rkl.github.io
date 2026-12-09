@@ -15,8 +15,9 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Scarica feed YouTube
         shell: bash
@@ -24,44 +25,69 @@ jobs:
           python - <<'PY'
           import urllib.request
           import xml.etree.ElementTree as ET
-          import json, re
+          import json, re, time
           from datetime import datetime, timezone
           from pathlib import Path
 
           url = 'https://www.youtube.com/feeds/videos.xml?channel_id=UCi806dzpuB41cL1L9RcbzpA'
-          req = urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0'})
-
-          with urllib.request.urlopen(req, timeout=30) as r:
-              root = ET.fromstring(r.read())
 
           ns = {
-              'a':'http://www.w3.org/2005/Atom',
-              'yt':'http://www.youtube.com/xml/schemas/2015'
+              'a': 'http://www.w3.org/2005/Atom',
+              'yt': 'http://www.youtube.com/xml/schemas/2015'
           }
 
           videos = []
 
-          for e in root.findall('a:entry', ns):
-              vid = e.findtext('yt:videoId','',ns)
-              title = e.findtext('a:title','',ns)
+          for attempt in range(5):
+              try:
+                  req = urllib.request.Request(
+                      url,
+                      headers={'User-Agent': 'Mozilla/5.0'}
+                  )
 
-              if re.fullmatch(r'[A-Za-z0-9_-]{11}',vid) and title:
-                  videos.append({
-                      'id':vid,
-                      'title':title,
-                      'published':e.findtext('a:published','',ns)
-                  })
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      root = ET.fromstring(r.read())
+
+                  risultati = []
+
+                  for e in root.findall('a:entry', ns):
+                      vid = e.findtext('yt:videoId', '', ns)
+                      title = e.findtext('a:title', '', ns)
+
+                      if re.fullmatch(r'[A-Za-z0-9_-]{11}', vid) and title:
+                          risultati.append({
+                              'id': vid,
+                              'title': title,
+                              'published': e.findtext('a:published', '', ns)
+                          })
+
+                  if not risultati:
+                      raise RuntimeError('Feed vuoto')
+
+                  videos = risultati
+                  break
+
+              except Exception as errore:
+                  print(f'Tentativo {attempt + 1}/5: {errore}')
+
+                  if attempt < 4:
+                      time.sleep(15 * (attempt + 1))
 
           if not videos:
-              raise RuntimeError('Feed vuoto')
+              print('::warning::Feed YouTube non disponibile. Dati precedenti conservati.')
+              if not Path('videos.json').exists():
+                  raise RuntimeError('Nessun archivio precedente disponibile')
+              raise SystemExit(0)
 
           Path('videos.json').write_text(
               json.dumps({
-                  'updated':datetime.now(timezone.utc).isoformat(),
-                  'videos':videos[:6]
-              },ensure_ascii=False,indent=2),
+                  'updated': datetime.now(timezone.utc).isoformat(),
+                  'videos': videos[:6]
+              }, ensure_ascii=False, indent=2),
               encoding='utf-8'
           )
+
+          print('Video aggiornati correttamente!')
           PY
 
       - name: Salva i dati
@@ -69,6 +95,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add videos.json
+
           if ! git diff --cached --quiet; then
             git commit -m 'Aggiorna video Camperista Tech'
             git push
