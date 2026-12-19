@@ -1,5 +1,4 @@
 {
-  "updated": "2026-12-19T09:42:01.490037+00:00",
   "videos": [
     {
       "id": "iNBln10IZgU",
@@ -31,5 +30,42 @@
       "title": "Retevis RM15: 6 Watt, IP68 e GALLEGGIANTE! Ma si può usare in Italia?",
       "published": "2026-08-14T10:30:23+00:00"
     }
-  ]
+  ],
+  "updated": "2026-12-19T12:39:20.282121+00:00",
+  "shorts": [
+    {
+      "id": "BSphiLpNTC0",
+      "title": "Radiantismo 2.0: è arrivata la NUOVA EDIZIONE 2027!",
+      "published": "2026-12-19T12:27:07+00:00"
+    },
+    {
+      "id": "wvCtYz88DpE",
+      "title": "TORCIA ACEBEAM UC3A",
+      "published": "2026-07-14T16:32:20+00:00"
+    },
+    {
+      "id": "uh-AqucbW9s",
+      "title": "Presto sul canale! #meshtastic #thinknode",
+      "published": "2026-05-25T10:30:16+00:00"
+    },
+    {
+      "id": "dY0QINvOaRU",
+      "title": "Wurkkos HD04 #torcida # led",
+      "published": "2026-05-18T06:11:48+00:00"
+    },
+    {
+      "id": "v5OZkBpsVUI",
+      "title": "Radioddity HF-010",
+      "published": "2026-05-11T19:00:48+00:00"
+    },
+    {
+      "id": "aJq6VbHFaq4",
+      "title": "Evento Retevis #hamradio",
+      "published": "2026-04-20T13:19:29+00:00"
+    }
+  ],
+  "updated_by_type": {
+    "videos": "2026-12-19T12:39:17.640981+00:00",
+    "shorts": "2026-12-19T12:39:20.282121+00:00"
+  }
 }
