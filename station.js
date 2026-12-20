@@ -31,7 +31,7 @@
       showState('● Aggiornamento non disponibile · stato non verificato','#facc15');
     }
     const observed = o && valid(o.observed_at) ? new Date(o.observed_at).toLocaleString('it-IT',{timeZone:'Europe/Rome'}) : null;
-    time.textContent=(observed?'Ultimo rilevamento: '+observed+' · ':'')+'Fonte: Weather Underground · aggiornamento indicativo ogni 15 minuti.';
+    time.textContent=(observed?'Ultimo rilevamento: '+observed+' · ':'')+'Fonte: Weather Underground · aggiornamento indicativo ogni 5 minuti.';
   }
   async function refresh() {
     if (busy) return;
