@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: main
       - name: Scarica osservazioni Weather Underground
         env:
           WU_API_KEY: ${{ secrets.WU_API_KEY }}
@@ -101,3 +103,12 @@ jobs:
             git pull --rebase origin main
             git push
           fi
+      - name: Verifica esito della sincronizzazione
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path('station.json').read_text(encoding='utf-8'))
+          if data.get('status') == 'unavailable':
+              raise SystemExit('Weather Underground non disponibile: consultare gli avvisi del rilevamento.')
+          PY
