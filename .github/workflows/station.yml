@@ -1,0 +1,103 @@
+name: Aggiorna stazione meteo IBIENT6
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  push:
+    paths:
+      - '.github/workflows/station.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: station-ibient6
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Scarica osservazioni Weather Underground
+        env:
+          WU_API_KEY: ${{ secrets.WU_API_KEY }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import math
+          import os
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          station = 'IBIENT6'
+          path = Path('station.json')
+          key = os.getenv('WU_API_KEY', '').strip()
+          if not key:
+              print('::warning::Configurare il secret WU_API_KEY nelle impostazioni del repository.')
+              raise SystemExit(1)
+
+          try:
+              previous = json.loads(path.read_text(encoding='utf-8'))
+          except (OSError, ValueError):
+              previous = {}
+
+          def number(value):
+              return value if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) else None
+
+          now = datetime.now(timezone.utc).isoformat()
+          record = {'station_id': station, 'checked_at': now, 'status': 'unavailable',
+                    'observation': previous.get('observation')}
+          params = urllib.parse.urlencode({'stationId': station, 'format': 'json',
+              'units': 'm', 'numericPrecision': 'decimal', 'apiKey': key})
+          url = 'https://api.weather.com/v2/pws/observations/current?' + params
+          try:
+              request = urllib.request.Request(url, headers={'Accept': 'application/json', 'User-Agent': 'IZ5RKL-MeteoBientina/1.0'})
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  payload = {} if response.status == 204 else json.loads(response.read())
+              observations = payload.get('observations', [])
+              if not observations:
+                  record['status'] = 'offline'
+              else:
+                  o = observations[0]
+                  if o.get('stationID', '').upper() != station:
+                      raise ValueError('Stazione inattesa')
+                  stamp = o.get('obsTimeUtc')
+                  observed = datetime.fromisoformat(stamp.replace('Z', '+00:00'))
+                  age = (datetime.now(timezone.utc) - observed).total_seconds()
+                  if not -300 <= age <= 3600:
+                      record['status'] = 'offline'
+                  else:
+                      metric = o.get('metric') or {}
+                      record['status'] = 'online'
+                      record['observation'] = {'observed_at': observed.astimezone(timezone.utc).isoformat(),
+                          'temp': number(metric.get('temp')), 'humidity': number(o.get('humidity')),
+                          'pressure': number(metric.get('pressure')), 'wind': number(metric.get('windSpeed')),
+                          'direction': number(o.get('winddir')), 'gust': number(metric.get('windGust')),
+                          'rain': number(metric.get('precipTotal')), 'rain_rate': number(metric.get('precipRate')),
+                          'dew': number(metric.get('dewpt')), 'uv': number(o.get('uv')),
+                          'qc': number(o.get('qcStatus'))}
+          except urllib.error.HTTPError as error:
+              if error.code == 204:
+                  record['status'] = 'offline'
+              else:
+                  print(f'::warning::Weather Underground ha restituito HTTP {error.code}.')
+          except Exception:
+              print('::warning::Dati Weather Underground non disponibili.')
+          path.write_text(json.dumps(record, ensure_ascii=False, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+          print('Stato del rilevamento: ' + record['status'])
+          PY
+      - name: Pubblica dati senza credenziali
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add station.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Aggiorna dati stazione IBIENT6'
+            git pull --rebase origin main
+            git push
+          fi
