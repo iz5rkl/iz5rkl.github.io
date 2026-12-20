@@ -2,7 +2,7 @@ name: Aggiorna stazione meteo IBIENT6
 on:
   workflow_dispatch:
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    - cron: '2-57/5 * * * *'
   push:
     paths:
       - '.github/workflows/station.yml'
