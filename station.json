@@ -1,6 +1,6 @@
 {
   "station_id": "IBIENT6",
-  "status": "pending",
-  "checked_at": null,
+  "checked_at": "2026-12-20T11:58:11.558761+00:00",
+  "status": "unavailable",
   "observation": null
 }
