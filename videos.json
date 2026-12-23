@@ -1,6 +1,11 @@
 {
   "videos": [
     {
+      "id": "M8gyNYe_U0Q",
+      "title": "RADDY WF-120C: Stazione Meteo WiFi 7 in 1! Recensione e Test Completo",
+      "published": "2026-12-23T11:30:00+00:00"
+    },
+    {
       "id": "iNBln10IZgU",
       "title": "Droni per bambini: Loolinn X26PRO, il regalo di Natale perfetto!",
       "published": "2026-12-01T11:30:08+00:00"
@@ -24,14 +29,9 @@
       "id": "eiGqlwexSU0",
       "title": "COCOCAM 4G SOLARE: Sorveglianza SENZA WiFi e Corrente! Test AOV 2K",
       "published": "2026-10-28T11:30:15+00:00"
-    },
-    {
-      "id": "HYuKUR_8ePs",
-      "title": "Retevis RM15: 6 Watt, IP68 e GALLEGGIANTE! Ma si può usare in Italia?",
-      "published": "2026-08-14T10:30:23+00:00"
     }
   ],
-  "updated": "2026-12-23T09:55:17.814648+00:00",
+  "updated": "2026-12-23T13:01:36.862534+00:00",
   "shorts": [
     {
       "id": "BSphiLpNTC0",
@@ -65,7 +65,7 @@
     }
   ],
   "updated_by_type": {
-    "videos": "2026-12-23T09:55:16.635620+00:00",
-    "shorts": "2026-12-23T09:55:17.814648+00:00"
+    "videos": "2026-12-23T13:01:36.565833+00:00",
+    "shorts": "2026-12-23T13:01:36.862534+00:00"
   }
 }
