@@ -1,18 +1,18 @@
 {
   "station_id": "IBIENT6",
-  "checked_at": "2026-12-26T17:44:53.653197+00:00",
+  "checked_at": "2026-12-26T18:57:25.028002+00:00",
   "status": "online",
   "observation": {
-    "observed_at": "2026-12-26T17:44:40+00:00",
-    "temp": 8.2,
-    "humidity": 81.0,
-    "pressure": 1019.98,
+    "observed_at": "2026-12-26T18:56:27+00:00",
+    "temp": 6.5,
+    "humidity": 88.0,
+    "pressure": 1018.96,
     "wind": 0.0,
-    "direction": 90,
-    "gust": 1.8,
+    "direction": 87,
+    "gust": 0.0,
     "rain": 0.0,
     "rain_rate": 0.0,
-    "dew": 5.1,
+    "dew": 4.6,
     "uv": 0.0,
     "qc": 1
   }
